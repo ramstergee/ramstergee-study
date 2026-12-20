@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Ramstergee Study",
+  "short_name": "Ramstergee Study",
+  "description": "A student learning prototype by Ramstergee Tech.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#087bff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

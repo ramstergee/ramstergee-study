@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087bff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Ramstergee Study V1.2</title>
+<style>
+:root{--blue:#087bff;--ink:#101827;--muted:#64748b;--bg:#f3f6fb;--card:#fff;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(130deg,#06152c,#087bff);color:#fff;padding:22px 18px 28px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:.3px;font-size:19px}.brand span{color:#8fc4ff}
+.avatar{border:1px solid #ffffff66;background:#ffffff20;color:#fff;border-radius:50%;width:43px;height:43px;font-weight:800;font-size:16px}
+main{max-width:850px;margin:auto;padding:18px 15px 92px}.hello{margin-top:20px}.hello small{opacity:.8}.hello h1{font-size:25px;margin:5px 0}.hello p{margin:0;color:#dcecff;font-size:14px}
+.panel,.subject,.profile-card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 5px 18px #10264a08}
+.panel{margin-top:-5px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:11px;font-weight:750;color:#0759b8;background:#e7f2ff;padding:6px 9px;border-radius:20px}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.profileline{display:flex;align-items:center;gap:12px}.bigavatar{width:48px;height:48px;border-radius:15px;background:#e8f2ff;color:#0865d1;display:grid;place-items:center;font-weight:850;font-size:20px}
+.profileline strong{display:block}.profileline small{color:var(--muted)}
+button{font:inherit;cursor:pointer}.primary{border:0;border-radius:12px;background:var(--blue);color:white;padding:11px 15px;font-weight:750}.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 13px;border-radius:11px;font-weight:700}.smallbtn{padding:8px 11px;font-size:12px}
+.section{margin-top:23px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.subject{padding:14px;cursor:pointer;transition:.15s}.subject:active{transform:scale(.98)}.emoji{font-size:23px}.subject strong{display:block;margin:7px 0 3px}.subject small{color:var(--muted);font-size:12px}
+.tip{background:#eaf3ff;border:1px solid #d7e9ff;border-radius:15px;padding:14px;margin-top:18px;font-size:13px;color:#164779}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}nav div{max-width:850px;width:100%;display:flex;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom))}
+.navbtn{border:0;background:transparent;color:#718096;font-size:11px;font-weight:700;padding:5px 14px}.navbtn b{display:block;font-size:19px;margin-bottom:2px}.navbtn.active{color:var(--blue)}
+.modalback{position:fixed;inset:0;background:#071326a8;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modalback.show{display:flex}.modal{background:#fff;width:min(100%,430px);border-radius:20px;padding:20px;box-shadow:0 20px 70px #0004}.modal h2{margin-bottom:5px}.field{margin-top:14px}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #cfd8e5;border-radius:11px;padding:12px;font:inherit;background:#fff}.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.view{display:none}.view.active{display:block}.lessonlist{display:grid;gap:10px}.lesson{background:#fff;border:1px solid var(--line);padding:14px;border-radius:14px}.lesson strong{display:block}.lesson p{margin:5px 0 0;color:var(--muted);font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hello h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">RAMSTERGEE <span>STUDY</span></div><button class="avatar" id="topAvatar" aria-label="Edit student profile">S</button></div>
+ <div class="hello"><small>WELCOME TO YOUR LEARNING SPACE</small><h1 id="welcomeTitle">Hello, Student 👋</h1><p>Learn. Practise. Improve.</p></div>
+</header>
+<main>
+ <section class="view active" id="homeView">
+  <div class="panel">
+   <div class="panelhead"><h2>Your student profile</h2><span class="tag">V1.2</span></div>
+   <div class="profileline"><div class="bigavatar" id="profileInitial">S</div><div style="flex:1"><strong id="profileName">Student</strong><small id="profileGrade">Grade not set</small></div><button class="secondary smallbtn" id="editProfile">Edit</button></div>
+   <p class="muted" style="margin:12px 0 0">Your profile helps personalise the learning space on this device.</p>
+  </div>
+  <div class="section"><h2>Explore your subjects</h2><div class="grid" id="subjectGrid"></div></div>
+  <div class="tip"><strong>Study tip</strong><br>Choose one subject, review a lesson, then test what you remember with a short quiz.</div>
+ </section>
+ <section class="view" id="subjectsView">
+  <h2>Subject library</h2><p class="muted">Choose a subject to explore starter topics.</p><div class="grid" id="subjectGrid2"></div>
+ </section>
+ <section class="view" id="timetableView">
+  <h2>Sample study timetable</h2><p class="muted">A flexible example. Adjust it to fit your school schedule.</p>
+  <div class="lessonlist">
+   <div class="lesson"><strong>Monday — Mathematics</strong><p>Revise one topic and practise examples · 30 minutes</p></div>
+   <div class="lesson"><strong>Tuesday — Biology</strong><p>Read notes and make a labelled summary · 30 minutes</p></div>
+   <div class="lesson"><strong>Wednesday — Chemistry</strong><p>Review key terms and practise questions · 30 minutes</p></div>
+   <div class="lesson"><strong>Thursday — Computer Studies</strong><p>Learn one concept and try a practical activity · 30 minutes</p></div>
+   <div class="lesson"><strong>Friday — Physics</strong><p>Review a formula and solve examples · 30 minutes</p></div>
+   <div class="lesson"><strong>Saturday — English</strong><p>Read, write a paragraph and review vocabulary · 30 minutes</p></div>
+  </div>
+ </section>
+ <section class="view" id="detailView"><button class="secondary smallbtn" id="backSubjects">← Back to subjects</button><div class="section"><h2 id="detailTitle">Subject</h2><div class="lessonlist" id="topicList"></div></div></section>
+</main>
+<nav><div><button class="navbtn active" data-view="homeView"><b>⌂</b>Home</button><button class="navbtn" data-view="subjectsView"><b>▦</b>Subjects</button><button class="navbtn" data-view="timetableView"><b>▤</b>Timetable</button></div></nav>
+<div class="modalback" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <h2 id="modalTitle">Create your student profile</h2><p class="muted">Enter a display name and grade to personalise your app.</p>
+  <div class="field"><label for="studentName">Display name</label><input id="studentName" maxlength="30" placeholder="e.g. Alex" autocomplete="nickname"></div>
+  <div class="field"><label for="studentGrade">Current grade</label><select id="studentGrade"><option value="">Choose your grade</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Other</option></select></div>
+  <p class="notice">This demo saves your profile only in this browser on this device. It does not create an online account or send your details anywhere. Avoid entering your full name, phone number, password or other private information.</p>
+  <div class="actions"><button class="secondary" id="cancelProfile">Cancel</button><button class="primary" id="saveProfile">Save profile</button></div>
+  <button id="clearProfile" class="secondary smallbtn" style="margin-top:12px;display:none">Clear saved profile</button>
+  <p id="formError" style="color:#b42318;font-size:12px;margin:8px 0 0"></p>
+ </div>
+</div>
+<script>
+const subjects=[
+ {name:"Mathematics",icon:"➗",topics:["Numbers and operations","Algebra foundations"]},
+ {name:"Biology",icon:"🧬",topics:["Introduction to living things","Cells and their functions"]},
+ {name:"Chemistry",icon:"⚗️",topics:["Matter and its properties","Elements and compounds"]},
+ {name:"Computer Studies",icon:"💻",topics:["Computer systems","Digital safety and responsibility"]},
+ {name:"Physics",icon:"⚡",topics:["Measurement","Forces and motion"]},
+ {name:"English",icon:"📚",topics:["Reading comprehension","Grammar and writing"]}
+];
+const $=id=>document.getElementById(id);
+let profile={name:"",grade:""};
+try{profile=JSON.parse(localStorage.getItem("ramstergeeStudyProfileV12"))||profile}catch(e){}
+function initials(name){return name.trim().charAt(0).toUpperCase()||"S"}
+function renderProfile(){
+ const name=profile.name||"Student", grade=profile.grade||"Grade not set", initial=initials(name);
+ $("welcomeTitle").textContent=`Hello, ${name} 👋`;$("profileName").textContent=name;$("profileGrade").textContent=grade;
+ $("profileInitial").textContent=initial;$("topAvatar").textContent=initial;
+}
+function subjectCard(s){return `<button class="subject" data-subject="${s.name}"><span class="emoji">${s.icon}</span><strong>${s.name}</strong><small>Explore starter topics →</small></button>`}
+function renderSubjects(){
+ $("subjectGrid").innerHTML=subjects.map(subjectCard).join("");
+ $("subjectGrid2").innerHTML=subjects.map(subjectCard).join("");
+ document.querySelectorAll("[data-subject]").forEach(btn=>btn.addEventListener("click",()=>openSubject(btn.dataset.subject)));
+}
+function openSubject(name){
+ const s=subjects.find(x=>x.name===name);if(!s)return;
+ $("detailTitle").textContent=s.icon+" "+s.name;
+ $("topicList").innerHTML=s.topics.map((t,i)=>`<div class="lesson"><strong>${i+1}. ${t}</strong><p>Starter topic · Lesson content can be added in a future update.</p></div>`).join("");
+ showView("detailView");
+}
+function showView(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+}
+function openModal(){
+ $("studentName").value=profile.name;$("studentGrade").value=profile.grade;$("formError").textContent="";
+ $("modalTitle").textContent=profile.name?"Edit your student profile":"Create your student profile";
+ $("clearProfile").style.display=profile.name?"inline-block":"none";$("profileModal").classList.add("show");$("studentName").focus();
+}
+function closeModal(){$("profileModal").classList.remove("show")}
+$("editProfile").addEventListener("click",openModal);$("topAvatar").addEventListener("click",openModal);
+$("cancelProfile").addEventListener("click",closeModal);
+$("saveProfile").addEventListener("click",()=>{
+ const name=$("studentName").value.trim(),grade=$("studentGrade").value;
+ if(!name||!grade){$("formError").textContent="Please enter a display name and choose your grade.";return}
+ profile={name,grade};
+ try{localStorage.setItem("ramstergeeStudyProfileV12",JSON.stringify(profile));renderProfile();closeModal()}
+ catch(e){$("formError").textContent="Could not save on this browser. Please check browser storage settings."}
+});
+$("clearProfile").addEventListener("click",()=>{
+ localStorage.removeItem("ramstergeeStudyProfileV12");profile={name:"",grade:""};renderProfile();closeModal();
+});
+document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("backSubjects").addEventListener("click",()=>showView("subjectsView"));
+$("profileModal").addEventListener("click",e=>{if(e.target===$("profileModal"))closeModal()});
+renderProfile();renderSubjects();
+if(!profile.name)setTimeout(openModal,350);
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
