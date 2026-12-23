@@ -128,8 +128,9 @@ $("backSubjects").addEventListener("click",()=>showView("subjectsView"));
 $("profileModal").addEventListener("click",e=>{if(e.target===$("profileModal"))closeModal()});
 renderProfile();renderSubjects();
 if(!profile.name)setTimeout(openModal,350);
-</script>firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
  const firebaseConfig = {
   apiKey: "AIzaSyBw_I1z6bA42nGT8KDKYBzRZNSMrWuB1W4",
@@ -138,8 +139,9 @@ const db = firebase.firestore();
   storageBucket: "ramstergee-study.firebasestorage.app",
   messagingSenderId: "59796116749",
   appId: "1:59796116749:web:4989c76e59bce73d33cc44"
-};<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
