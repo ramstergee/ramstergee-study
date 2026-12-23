@@ -131,7 +131,8 @@ if(!profile.name)setTimeout(openModal,350);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script>
  const firebaseConfig = {
   apiKey: "AIzaSyBw_I1z6bA42nGT8KDKYBzRZNSMrWuB1W4",
   authDomain: "ramstergee-study.firebaseapp.com",
@@ -142,6 +143,7 @@ if(!profile.name)setTimeout(openModal,350);
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+ const auth = firebase.auth();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
