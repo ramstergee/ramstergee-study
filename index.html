@@ -212,7 +212,7 @@ document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>s
 $("backSubjects").addEventListener("click",()=>showView("subjectsView"));
 $("profileModal").addEventListener("click",e=>{if(e.target===$("profileModal"))closeModal()});
 renderProfile();renderSubjects();
-if(!profile.name)setTimeout(openModal,350);
+
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
