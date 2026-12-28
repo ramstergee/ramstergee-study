@@ -229,6 +229,13 @@ if(!profile.name)setTimeout(openModal,350);
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
  const auth = firebase.auth();
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+  try {
+    await auth.signOut();
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
 
 // STUDENT LOGIN
 const authScreen = document.getElementById("authScreen");
