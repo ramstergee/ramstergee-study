@@ -26,11 +26,96 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 .modalback{position:fixed;inset:0;background:#071326a8;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modalback.show{display:flex}.modal{background:#fff;width:min(100%,430px);border-radius:20px;padding:20px;box-shadow:0 20px 70px #0004}.modal h2{margin-bottom:5px}.field{margin-top:14px}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #cfd8e5;border-radius:11px;padding:12px;font:inherit;background:#fff}.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
 .view{display:none}.view.active{display:block}.lessonlist{display:grid;gap:10px}.lesson{background:#fff;border:1px solid var(--line);padding:14px;border-radius:14px}.lesson strong{display:block}.lesson p{margin:5px 0 0;color:var(--muted);font-size:13px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hello h1{font-size:30px}}
+ /* RAMSTERGEE STUDY LOGIN DESIGN */
+#authScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #06152c, #087bff);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 28px 22px;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px #0003;
+}
+
+.auth-card h1 {
+  color: #087bff;
+  text-align: center;
+  font-size: 24px;
+}
+
+.auth-card p {
+  text-align: center;
+  color: #64748b;
+}
+
+.auth-card label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 700;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #cfd8e5;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.auth-card button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #087bff;
+  color: white;
+  font-weight: 700;
+}
+
+body.auth-required header,
+body.auth-required main,
+body.auth-required nav {
+  display: none;
+}
 </style>
 </head>
-<body>
+<body class="auth-required">
+ <div id="authScreen">
+  <div class="auth-card">
+    <h1>RAMSTERGEE STUDY</h1>
+    <p>Welcome back!</p>
+    <p>Sign in to continue learning.</p>
+
+    <form id="loginForm">
+      <label>Email address</label>
+      <input id="loginEmail" type="email" required placeholder="Enter your email">
+
+      <label>Password</label>
+      <input id="loginPassword" type="password" required placeholder="Enter your password">
+
+      <button type="submit">Login</button>
+    </form>
+
+    <button type="button" id="googleLogin">Continue with Google</button>
+    <button type="button" id="showRegister">Create an account</button>
+    <button type="button" id="resetPassword">Forgot password?</button>
+
+    <p id="authMessage"></p>
+  </div>
+ </div>
 <header>
- <div class="top"><div class="brand">RAMSTERGEE <span>STUDY</span></div><button class="avatar" id="topAvatar" aria-label="Edit student profile">S</button></div>
+ <div class="top"><div class="brand">RAMSTERGEE <span>STUDY</span></div><button class="avatar" id="topAvatar" aria-label="Edit student profile">S</button>
+ <button class="secondary smallbtn" id="logoutButton">Logout</button></div>
  <div class="hello"><small>WELCOME TO YOUR LEARNING SPACE</small><h1 id="welcomeTitle">Hello, Student 👋</h1><p>Learn. Practise. Improve.</p></div>
 </header>
 <main>
@@ -144,6 +229,99 @@ if(!profile.name)setTimeout(openModal,350);
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
  const auth = firebase.auth();
+
+// STUDENT LOGIN
+const authScreen = document.getElementById("authScreen");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+// EMAIL LOGIN
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    showAuthMessage("Login successful!");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+// CREATE STUDENT ACCOUNT
+document.getElementById("showRegister").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || password.length < 6) {
+    showAuthMessage("Enter your email and a password of at least 6 characters.");
+    return;
+  }
+
+  const displayName = prompt("Choose a student display name:");
+  if (!displayName || !displayName.trim()) return;
+
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email, password);
+
+    await result.user.updateProfile({
+      displayName: displayName.trim()
+    });
+
+    await db.collection("users").doc(result.user.uid).set({
+      displayName: displayName.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    showAuthMessage("Your student account has been created!");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+// GOOGLE SIGN-IN
+document.getElementById("googleLogin").addEventListener("click", async () => {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithRedirect(provider);
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+// FORGOTTEN PASSWORD
+document.getElementById("resetPassword").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+
+  if (!email) {
+    showAuthMessage("Enter your email address first.");
+    return;
+  }
+
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showAuthMessage("Password reset instructions have been sent.");
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+});
+
+// KEEP STUDENTS SIGNED IN
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    authScreen.style.display = "none";
+    document.body.classList.remove("auth-required");
+  } else {
+    authScreen.style.display = "flex";
+    document.body.classList.add("auth-required");
+  }
+});
+
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
